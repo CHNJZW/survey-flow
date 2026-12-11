@@ -1,132 +1,98 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# SurveyFlow · 低代码问卷与数据洞察平台
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+> 一个面向「轻量数据采集」场景的全栈项目：可视化设计问卷 → 发布分享 → 公开填写 → 实时统计 → 导出 CSV。
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## ✨ 功能
 
-## Description
+- **账号体系**：注册 / 登录 / JWT 鉴权 / 越权校验
+- **低代码表单设计器**：可视化添加单选、多选、填空、评分题，编辑标题、选项、必填、排序
+- **问卷管理**：创建、编辑、发布、删除、列表
+- **公开填写**：无需登录，按 schema 动态渲染表单，服务端二次校验
+- **数据统计**：按题聚合，单选/多选饼图，评分平均分 + 柱状图
+- **数据导出**：一键导出 CSV（选项 id 自动转文字，Excel 中文不乱码）
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## 🧱 技术栈
 
-## Project setup
+| 层 | 技术 |
+|---|---|
+| 前端 | Vue 3 + TypeScript + Vite + Vue Router + Pinia + Element Plus + ECharts + Axios |
+| 后端 | NestJS 12 + TypeScript（ESM） |
+| 鉴权 | JWT + 自定义 Guard + scrypt 密码哈希 |
+| 数据库 | SQLite（Node 内置 `node:sqlite`） |
+| 部署 | 前端构建后由 Nest 静态托管，单端口运行 |
 
-```bash
-$ npm install
+## 🏗️ 架构
+
+```
+Vue3 (Element Plus + ECharts)
+        │  axios /api
+        ▼
+NestJS  Controller → Service → Repository
+        │
+        ▼
+SQLite (users / surveys / responses)
 ```
 
-## Compile and run the project
+- `surveys.schema` 以 JSON 存储整张表单结构（低代码核心）
+- `responses.answers` 以 JSON 存储每题答案
+- Repository 层隔离 SQL，便于后续迁移 MySQL
+
+## 🚀 本地运行
+
+### 1. 后端
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm install
+npm run start:dev        # http://localhost:3000
 ```
 
-## Run tests
+### 2. 前端（开发模式）
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+cd web
+npm install
+npm run dev              # http://localhost:5173
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### 3. 生产模式（单端口）
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+# 后端根目录
+npm run build
+cd web && npm run build && cd ..
+npm run start:prod       # 访问 http://localhost:3000
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+## 📁 目录结构
 
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
-
-```bash
-$ npx @nestjs/observe link
+```
+survey-flow/
+├─ src/                 # 后端
+│  ├─ auth/             # JWT 全局模块 + Guard
+│  ├─ users/            # 用户、注册登录
+│  ├─ surveys/          # 问卷、答卷、统计、导出
+│  ├─ database/         # SQLite 连接与建表
+│  └─ main.ts
+├─ web/                 # 前端
+│  └─ src/
+│     ├─ views/         # 登录 / 列表 / 设计器 / 填写 / 统计
+│     ├─ api/           # axios 封装、接口
+│     ├─ stores/        # Pinia 状态
+│     └─ router/
+└─ data/surveyflow.db   # SQLite 数据文件
 ```
 
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
+## 🔐 安全设计
 
-Or do it by hand:
+- 密码使用 `scrypt + 随机盐` 哈希，绝不存明文
+- 所有 SQL 使用参数化查询，防注入
+- 问卷操作校验 `owner_id`，非本人返回 404，避免泄露存在性
+- 公开接口只返回已发布问卷，不暴露创建者信息
 
-```bash
-$ npm install @nestjs/observe
-```
+## 📈 可优化方向
 
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+- Element Plus / ECharts 按需引入，减小首屏体积
+- 增加 Redis 缓存与限流（防刷）
+- 数据量大时统计改 SQL 聚合或预聚合
+- 增加单元测试与 CI
+- 软删除、分页、问卷模板市场
